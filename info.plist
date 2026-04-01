@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.kenneth.ocr</string>
+	<key>connections</key>
+	<dict>
+		<key>8A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>9B3C4D5E-6F7A-8B9C-0D1E-2F3A4B5C6D7E</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>9B3C4D5E-6F7A-8B9C-0D1E-2F3A4B5C6D7E</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>AB4D5E6F-7A8B-9C0D-1E2F-3A4B5C6D7E8F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>BC5E6F7A-8B9C-0D1E-2F3A-4B5C6D7E8F90</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Kenneth</string>
+	<key>description</key>
+	<string>OCR clipboard image to text</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>OCR Clipboard</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>ocr</string>
+				<key>subtext</key>
+				<string>OCR the image on your clipboard</string>
+				<key>text</key>
+				<string>OCR Clipboard</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>8A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>0</integer>
+				<key>script</key>
+				<string>osascript -l JavaScript &lt;&lt;'JSEOF'
+ObjC.import("AppKit");
+ObjC.import("Vision");
+ObjC.import("CoreImage");
+
+function run() {
+  var pasteboard = $.NSPasteboard.generalPasteboard;
+  var imgData = pasteboard.dataForType($.NSPasteboardTypeTIFF);
+  if (!imgData || imgData.isNil()) {
+    imgData = pasteboard.dataForType($.NSPasteboardTypePNG);
+  }
+  if (!imgData || imgData.isNil()) {
+    return "No image on clipboard";
+  }
+
+  var ciImage = $.CIImage.imageWithData(imgData);
+  if (!ciImage || ciImage.isNil()) {
+    return "Could not read image";
+  }
+
+  var request = $.VNRecognizeTextRequest.alloc.init;
+  request.recognitionLevel = 1;
+  request.usesLanguageCorrection = true;
+
+  var handler = $.VNImageRequestHandler.alloc.initWithCIImageOptions(ciImage, $());
+  handler.performRequestsError($.NSArray.arrayWithObject(request), $());
+
+  var results = request.results;
+  var lines = [];
+  for (var i = 0; i &lt; results.count; i++) {
+    var observation = results.objectAtIndex(i);
+    var candidates = observation.topCandidates(1);
+    if (candidates.count &gt; 0) {
+      lines.push(candidates.objectAtIndex(0).string.js);
+    }
+  }
+
+  var text = lines.join("\n");
+  return text.length === 0 ? "No text recognized" : text;
+}
+JSEOF</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>9B3C4D5E-6F7A-8B9C-0D1E-2F3A4B5C6D7E</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>autopaste</key>
+				<false/>
+				<key>clipboardtext</key>
+				<string>{query}</string>
+				<key>ignoredynamicplaceholders</key>
+				<false/>
+				<key>transient</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.clipboard</string>
+			<key>uid</key>
+			<string>AB4D5E6F-7A8B-9C0D-1E2F-3A4B5C6D7E8F</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>OCR text copied to clipboard</string>
+				<key>title</key>
+				<string>OCR Complete</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>BC5E6F7A-8B9C-0D1E-2F3A-4B5C6D7E8F90</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Type "ocr" in Alfred to OCR the image currently on your clipboard. The recognized text is copied to your clipboard and a notification is shown.</string>
+	<key>uidata</key>
+	<dict>
+		<key>8A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D</key>
+		<dict>
+			<key>xpos</key>
+			<real>300</real>
+			<key>ypos</key>
+			<real>15</real>
+		</dict>
+		<key>9B3C4D5E-6F7A-8B9C-0D1E-2F3A4B5C6D7E</key>
+		<dict>
+			<key>xpos</key>
+			<real>500</real>
+			<key>ypos</key>
+			<real>15</real>
+		</dict>
+		<key>AB4D5E6F-7A8B-9C0D-1E2F-3A4B5C6D7E8F</key>
+		<dict>
+			<key>xpos</key>
+			<real>700</real>
+			<key>ypos</key>
+			<real>15</real>
+		</dict>
+		<key>BC5E6F7A-8B9C-0D1E-2F3A-4B5C6D7E8F90</key>
+		<dict>
+			<key>xpos</key>
+			<real>700</real>
+			<key>ypos</key>
+			<real>15</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array/>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string></string>
+</dict>
+</plist>
